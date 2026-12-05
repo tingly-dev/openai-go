@@ -24,7 +24,8 @@ func TestWithoutEnvironmentDefaults(t *testing.T) {
 			_, _ = w.Write([]byte(`{}`))
 		}))
 		defer srv.Close()
-		opts := append([]option.RequestOption{option.WithBaseURL(srv.URL), option.WithMaxRetries(0)}, extra...)
+		// v4 refuses authenticated requests over plain HTTP; httptest serves loopback HTTP.
+		opts := append([]option.RequestOption{option.WithBaseURL(srv.URL), option.WithUnsafeAllowHTTP(), option.WithMaxRetries(0)}, extra...)
 		c := openai.NewClient(opts...)
 		_, _ = c.Chat.Completions.New(context.Background(), openai.ChatCompletionNewParams{
 			Model:    "m",
