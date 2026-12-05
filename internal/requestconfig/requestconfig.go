@@ -356,6 +356,7 @@ type RequestConfig struct {
 	queryChanges               map[string]bool
 	requireSecureTransport     bool
 	allowLoopbackHTTP          bool
+	allowPlainHTTP             bool // tingly: see credential_transport_patch.go
 	// DefaultBaseURL will be used if BaseURL is not explicitly overridden using
 	// WithBaseURL.
 	DefaultBaseURL *url.URL

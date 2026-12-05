@@ -124,7 +124,7 @@ func (cfg *RequestConfig) ValidateOpenAICredentialRequest(req *http.Request) err
 	}
 	base := cfg.credentialBaseURL()
 	allowLoopback := cfg.allowLoopbackHTTP && SameOrigin(req.URL, base)
-	if err := validateCredentialURL(req.URL, allowLoopback); err != nil {
+	if err := cfg.credentialURLError(req.URL, allowLoopback); err != nil {
 		return rejectCredentialRequest(req, err)
 	}
 	if !SameOrigin(req.URL, base) {
@@ -159,7 +159,7 @@ func (cfg *RequestConfig) configureCredentialTransport() error {
 	if base == nil {
 		return nil // Execute and PrepareWebSocket report unconfigured endpoints.
 	}
-	return validateCredentialURL(base, cfg.allowLoopbackHTTP)
+	return cfg.credentialURLError(base, cfg.allowLoopbackHTTP)
 }
 
 func (cfg *RequestConfig) credentialBaseURL() *url.URL {
@@ -232,10 +232,10 @@ func (cfg *RequestConfig) credentialTransport(req *http.Request) (http.RoundTrip
 	if !requestHasCanonicalTarget(req) {
 		return nil, errCredentialTransport
 	}
-	if err := validateCredentialURL(req.URL, cfg.allowLoopbackHTTP); err != nil {
+	if err := cfg.credentialURLError(req.URL, cfg.allowLoopbackHTTP); err != nil {
 		return nil, err
 	}
-	if req.URL.Scheme == "http" {
+	if req.URL.Scheme == "http" && !cfg.allowPlainHTTP {
 		return directLoopbackTransport, nil
 	}
 	return nil, nil
