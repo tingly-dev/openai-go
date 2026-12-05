@@ -3,7 +3,7 @@ package openai
 import (
 	"encoding/json"
 
-	"github.com/openai/openai-go/v3/packages/respjson"
+	"github.com/openai/openai-go/v4/packages/respjson"
 )
 
 func chatCompletionMessageToAssistantParam(r ChatCompletionMessage) ChatCompletionAssistantMessageParam {
